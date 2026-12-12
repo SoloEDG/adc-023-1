@@ -1,4 +1,4 @@
-.PHONY: check demo bench
+.PHONY: check demo bench boundary
 check:
 	python3 -m unittest discover -s tests -v
 	python3 -m compileall -q arl
@@ -8,3 +8,6 @@ demo:
 
 bench:
 	python3 -m benchmarks.run
+
+boundary:
+	python3 -m benchmarks.boundary

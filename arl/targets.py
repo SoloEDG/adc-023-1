@@ -1,4 +1,9 @@
-"""Fragment-local targets: no look-through to subsequently received fragments."""
+"""Fragment-local targets: no look-through to subsequently received fragments.
+
+The boundary row of an episode always keeps its real final observation, so a
+time-limit row bootstraps from that observation and a genuine terminal keeps no
+successor value.  A cut inside an episode still bootstraps only at the cut.
+"""
 def construct(rows, values, bootstrap, rho, trace, gamma=0.97):
     if not 0 <= gamma <= 1 or not (len(rows)==len(values)==len(rho)==len(trace)):
         raise ValueError('invalid targets')

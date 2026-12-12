@@ -23,14 +23,16 @@ class Actor:
             action = int(self.rng.random() < p)
             _, logp, _ = policy.logp(self.observation, self.hidden, action)
             nxt, reward, terminal, truncated = self.env.step(action)
-            # Auto-reset supplies the next actor input. The boundary row follows
-            # the current collector convention, including its known limitation.
-            delivered = self.env.reset() if terminal or truncated else nxt
-            rows.append(Transition(self.observation, action, reward, delivered, terminal, truncated, logp))
+            # The row always carries the observation produced by this step.  At
+            # an episode boundary that is the real final observation, which is
+            # what value estimation needs.  The auto-reset observation seeds the
+            # next episode only; it is never used as a successor of the old one.
+            rows.append(Transition(self.observation, action, reward, nxt, terminal, truncated, logp))
             self.position += 1
-            self.observation, self.hidden = delivered, h
             if terminal or truncated:
+                self.observation = self.env.reset()
                 self.episode += 1
                 self.position, self.hidden = 0, 0.0
                 break
+            self.observation, self.hidden = nxt, h
         return Fragment(self.actor, episode, start, policy.version, initial, tuple(rows))
